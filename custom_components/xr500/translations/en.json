@@ -1,0 +1,482 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "XR500 robot",
+        "description": "To see the map, enter the key of a project at platform.tuya.com, linked to your Smart Life account and with \"Sweeping Robot Open Service\". Without the key, everything but the map works.",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "region": "Project data center"
+        }
+      },
+      "reconfigure": {
+        "title": "XR500 robot",
+        "description": "To see the map, enter the key of a project at platform.tuya.com, linked to your Smart Life account and with \"Sweeping Robot Open Service\". Without the key, everything but the map works.",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "region": "Project data center"
+        }
+      }
+    },
+    "error": {
+      "no_robot": "The robot was not found in the Tuya integration.",
+      "both": "Fill in both fields or leave both empty.",
+      "no_map": "Tuya has no map of this robot. Open the map in the app and try again.",
+      "cloud": "Tuya refused: {detail}"
+    },
+    "abort": {
+      "single_instance_allowed": "The robot is already set up.",
+      "reconfigure_successful": "Key saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Room names",
+        "description": "One room per line, with the number shown on the map. Example: 8: Kitchen",
+        "data": {
+          "rooms": "Rooms"
+        }
+      }
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "us": "Western America",
+        "us-e": "Eastern America",
+        "eu": "Central Europe",
+        "cn": "China",
+        "in": "India"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "map_refused": {
+        "name": "Map refused by Tuya",
+        "state_attributes": {
+          "reason": {
+            "name": "Reason"
+          }
+        }
+      }
+    },
+    "button": {
+      "forward": {
+        "name": "Drive forward"
+      },
+      "backward": {
+        "name": "Drive backward"
+      },
+      "turn_left": {
+        "name": "Turn left"
+      },
+      "turn_right": {
+        "name": "Turn right"
+      },
+      "stop_driving": {
+        "name": "Stop driving"
+      },
+      "clean_room": {
+        "name": "Clean chosen room"
+      },
+      "save_map": {
+        "name": "Save current map"
+      },
+      "refresh_map": {
+        "name": "Refresh map"
+      },
+      "use_saved_map": {
+        "name": "Use saved map"
+      }
+    },
+    "image": {
+      "map": {
+        "name": "Map",
+        "state_attributes": {
+          "rooms": {
+            "name": "Rooms"
+          }
+        }
+      },
+      "saved_map": {
+        "name": "Saved map"
+      }
+    },
+    "select": {
+      "water": {
+        "name": "Water",
+        "state": {
+          "closed": "No water",
+          "low": "Low",
+          "middle": "Medium",
+          "high": "High"
+        }
+      },
+      "room": {
+        "name": "Room"
+      },
+      "saved_map": {
+        "name": "Saved map"
+      }
+    },
+    "sensor": {
+      "activity": {
+        "name": "Activity",
+        "state": {
+          "standby": "Stopped",
+          "zone_clean": "Cleaning an area",
+          "part_clean": "Cleaning a spot",
+          "cleaning": "Cleaning",
+          "paused": "Paused",
+          "goto_pos": "Going to the spot",
+          "pos_arrived": "Reached the spot",
+          "pos_unarrive": "Did not reach the spot",
+          "goto_charge": "Returning to the dock",
+          "charging": "Charging",
+          "charge_done": "Docked, charged",
+          "sleep": "Sleeping"
+        }
+      },
+      "fault": {
+        "name": "Fault code",
+        "state": {
+          "none": "None"
+        }
+      }
+    },
+    "switch": {
+      "resume_after_charging": {
+        "name": "Continue after recharging"
+      }
+    },
+    "time": {
+      "quiet_start": {
+        "name": "Do not disturb: start"
+      },
+      "quiet_end": {
+        "name": "Do not disturb: end"
+      }
+    }
+  },
+  "exceptions": {
+    "not_set_up": {
+      "message": "The robot is not set up"
+    },
+    "offline": {
+      "message": "The robot is offline"
+    },
+    "command_failed": {
+      "message": "The robot did not accept the command {command}: {error}"
+    },
+    "unknown_rooms": {
+      "message": "Rooms that are not on the map: {rooms}"
+    },
+    "busy": {
+      "message": "The robot is still answering the previous request"
+    },
+    "no_answer": {
+      "message": "The robot did not answer. Check in the app whether it changed"
+    },
+    "refused": {
+      "message": "The robot refused the change"
+    },
+    "not_docked": {
+      "message": "Put the robot on its dock first"
+    },
+    "no_map": {
+      "message": "There is no map of the robot yet"
+    },
+    "outside_map": {
+      "message": "That place is outside the map"
+    },
+    "outside_house": {
+      "message": "That place is outside the house"
+    },
+    "area_too_small": {
+      "message": "Area too small: each side needs at least 30 cm"
+    },
+    "limits_unknown": {
+      "message": "Nothing was changed: the robot did not say which walls and areas it already has. Try again"
+    },
+    "name_too_long": {
+      "message": "Name too long: use up to 19 letters (accented ones count twice)"
+    },
+    "map_late": {
+      "message": "The robot accepted the change, but the new map has not arrived yet. Tap Refresh map in a moment"
+    },
+    "unknown_cleaning": {
+      "message": "That cleaning is not in the history"
+    },
+    "cleaning_unreadable": {
+      "message": "The map of that cleaning could not be read: {error}"
+    },
+    "choose_saved_map": {
+      "message": "Choose a saved map first"
+    },
+    "saved_map_refused": {
+      "message": "Tuya did not deliver the saved map: {error}"
+    },
+    "choose_room": {
+      "message": "Choose a room first"
+    },
+    "water_read_only": {
+      "message": "The robot shows \"No water\" by itself; it cannot be chosen"
+    },
+    "quiet_hours_unknown": {
+      "message": "The robot has not reported its current times yet"
+    }
+  },
+  "services": {
+    "clean_rooms": {
+      "name": "Clean rooms",
+      "description": "Cleans one or more rooms of the map.",
+      "fields": {
+        "rooms": {
+          "name": "Rooms",
+          "description": "Room numbers."
+        },
+        "times": {
+          "name": "Times",
+          "description": "How many passes in each room."
+        }
+      }
+    },
+    "clean_areas": {
+      "name": "Clean areas",
+      "description": "Cleans up to 5 rectangles of the map.",
+      "fields": {
+        "areas": {
+          "name": "Areas",
+          "description": "Rectangles [x1, y1, x2, y2], in cells of the map."
+        },
+        "times": {
+          "name": "Times",
+          "description": "1 or 2."
+        }
+      }
+    },
+    "clean_spot": {
+      "name": "Clean a spot",
+      "description": "Goes to a place on the map and cleans there.",
+      "fields": {
+        "x": {
+          "name": "X",
+          "description": "In cells of the map."
+        },
+        "y": {
+          "name": "Y",
+          "description": "In cells of the map."
+        }
+      }
+    },
+    "set_walls": {
+      "name": "Set virtual walls",
+      "description": "Replaces the robot's whole list of virtual walls.",
+      "fields": {
+        "walls": {
+          "name": "Walls",
+          "description": "Lines [x1, y1, x2, y2], in cells of the map."
+        }
+      }
+    },
+    "set_no_go_areas": {
+      "name": "Set forbidden areas",
+      "description": "Replaces the robot's whole list of forbidden areas.",
+      "fields": {
+        "areas": {
+          "name": "Areas",
+          "description": "Items with area [x1, y1, x2, y2] and kind: 0 no entry, 1 no vacuuming, 2 no mopping."
+        }
+      }
+    },
+    "set_room": {
+      "name": "Set up a room",
+      "description": "Changes the name, suction, water and number of passes of a room.",
+      "fields": {
+        "room": {
+          "name": "Room",
+          "description": "Room number."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Up to 19 letters."
+        },
+        "suction": {
+          "name": "Suction",
+          "description": "1 low, 2 normal, 3 high."
+        },
+        "water": {
+          "name": "Water",
+          "description": "0 none, 1 low, 2 medium, 3 high."
+        },
+        "times": {
+          "name": "Times",
+          "description": "1 or 2."
+        }
+      }
+    },
+    "set_room_order": {
+      "name": "Set the room order",
+      "description": "Keeps in the robot the order for cleaning the whole house. An empty list removes it.",
+      "fields": {
+        "rooms": {
+          "name": "Rooms",
+          "description": "Room numbers, in order."
+        }
+      }
+    },
+    "join_rooms": {
+      "name": "Join rooms",
+      "description": "Joins two neighbouring rooms in the robot's map.",
+      "fields": {
+        "rooms": {
+          "name": "Rooms",
+          "description": "The two numbers."
+        }
+      }
+    },
+    "split_room": {
+      "name": "Split a room",
+      "description": "Splits a room of the robot's map along a line.",
+      "fields": {
+        "room": {
+          "name": "Room",
+          "description": "Room number."
+        },
+        "line": {
+          "name": "Line",
+          "description": "[x1, y1, x2, y2], in cells of the map."
+        }
+      }
+    },
+    "set_schedule": {
+      "name": "Set the schedule",
+      "description": "Replaces the whole list of cleanings scheduled in Home Assistant.",
+      "fields": {
+        "schedule": {
+          "name": "Schedule",
+          "description": "Items with time, days (0 = Monday), rooms, times and enabled."
+        }
+      }
+    }
+  },
+  "common": {
+    "room": "Room {number}",
+    "map": "Map",
+    "not_started": "The {time} cleaning did not start: {reason}",
+    "mode_rooms": "Rooms",
+    "mode_area": "Area",
+    "mode_spot": "Spot",
+    "mode_no_go": "Forbid",
+    "mode_wall": "Wall",
+    "mode_edit": "Edit",
+    "mode_schedule": "Schedule",
+    "mode_history": "History",
+    "suction": "Suction",
+    "suction_low": "Low",
+    "suction_normal": "Normal",
+    "suction_high": "High",
+    "water": "Water",
+    "water_none": "None",
+    "water_low": "Low",
+    "water_medium": "Medium",
+    "water_high": "High",
+    "no_entry": "No entry",
+    "no_vacuum": "No vacuuming",
+    "no_mop": "No mopping",
+    "passes": "Passes",
+    "times": "Times",
+    "once": "Once",
+    "twice": "Twice",
+    "map_label": "Robot map",
+    "full_screen": "Full screen",
+    "leave_full_screen": "Leave full screen",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "loading": "Loading the map…",
+    "no_map_yet": "There is no map of the robot yet.",
+    "no_home_assistant": "No answer from Home Assistant",
+    "sending": "Sending to the robot…",
+    "failed": "It did not work",
+    "discard": "Discard what was not saved?",
+    "cleaning_starts": "Cleaning is starting",
+    "choose_rooms": "Tap the rooms to choose them. They are sent in the order you tap.",
+    "clean_all": "Clean everything",
+    "clean_these": "Clean {rooms}",
+    "choose_order": "Choose the order",
+    "change_order": "Change the order",
+    "house_order": "Whole house order: {rooms}",
+    "no_house_order": "Whole house: no order chosen, the robot decides.",
+    "order": "Order",
+    "order_help": "Tap the rooms in the order they should be cleaned. Tap again to take a room out. It is used for the whole house.",
+    "without_number_one": "1 room has no number yet.",
+    "without_number": "{count} rooms have no number yet.",
+    "save_order": "Save order",
+    "order_saved": "Order saved",
+    "start_again": "Start again",
+    "remove_order": "Remove the order from the robot",
+    "remove_order_ask": "Remove the order? The robot will decide by itself again.",
+    "order_removed": "Order removed",
+    "room_settings": "Settings of this room, kept in the robot:",
+    "name": "Name",
+    "room_name": "Room name",
+    "save_room": "Save room settings",
+    "settings_saved": "Settings saved",
+    "area_help": "Drag the area to the right place and pull its corners to change the size. Outside it, your finger moves the map.",
+    "add_area": "Add area",
+    "clean_areas": "Clean areas",
+    "undo": "Undo",
+    "spot_help": "Tap the place on the map where the robot should go and clean.",
+    "clean_here": "Clean here",
+    "on_the_way": "The robot is on its way",
+    "limits_not_known": "The robot has not reported its walls and areas yet. Wait a moment.",
+    "remove_item": "Remove {number}",
+    "save_in_robot": "Save in the robot",
+    "areas_saved": "Areas saved",
+    "wall_help": "The robot does not cross a virtual wall. Drag the wall or pull its ends. Outside it, your finger moves the map.",
+    "add_wall": "Add wall",
+    "wall_of": "Wall, {meters} m",
+    "walls_saved": "Walls saved",
+    "area_too_small": "Area too small: each side needs at least 30 cm",
+    "line_too_short": "Line too short",
+    "join_rooms": "Join rooms",
+    "split_room": "Split room",
+    "join_help": "Tap two rooms that touch.",
+    "split_choose": "Tap the room you want to split.",
+    "split_help": "Drag the line or pull its ends until it cuts the room from side to side. Outside the line, your finger moves the map.",
+    "needs_dock": "The robot must be on its dock.",
+    "join": "Join",
+    "split": "Split",
+    "join_ask": "Join {rooms}?",
+    "split_ask": "Split {room}?",
+    "map_warning": "This changes the robot's map. Room numbers may change. To go back, use a saved map.",
+    "rooms_joined": "Rooms joined",
+    "room_split": "Room split",
+    "every_day": "every day",
+    "whole_house": "Whole house",
+    "is_on": "On",
+    "is_off": "Off",
+    "schedule_saved": "Schedule saved",
+    "delete_time": "Delete this time",
+    "delete_time_ask": "Delete the {time} cleaning?",
+    "time_deleted": "Time deleted",
+    "no_schedule": "No cleaning is scheduled in Home Assistant. The ones made in the app are not shown here.",
+    "new_time": "New time",
+    "time": "Time",
+    "no_room_whole_house": "With no room chosen, it cleans the whole house.",
+    "save_time": "Save time",
+    "time_saved": "Time saved",
+    "choose_time_day": "Choose the time and at least one day",
+    "cancel": "Cancel",
+    "fetching_map": "Fetching the map…",
+    "no_history": "No cleaning yet, or Tuya did not answer.",
+    "back_to_map": "Back to the current map",
+    "history_help": "Tap a cleaning to see its map and path.",
+    "cleaned": "{area} m² in {minutes} min",
+    "see": "See"
+  }
+}

@@ -1,0 +1,106 @@
+clean_rooms:
+  fields:
+    rooms:
+      required: true
+      example: "[2, 8]"
+      selector:
+        object:
+    times:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 3
+clean_areas:
+  fields:
+    areas:
+      required: true
+      selector:
+        object:
+    times:
+      selector:
+        number:
+          min: 1
+          max: 2
+clean_spot:
+  fields:
+    x:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 3000
+    y:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 3000
+set_walls:
+  fields:
+    walls:
+      required: true
+      selector:
+        object:
+set_no_go_areas:
+  fields:
+    areas:
+      required: true
+      selector:
+        object:
+set_room:
+  fields:
+    room:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 59
+    name:
+      selector:
+        text:
+    suction:
+      selector:
+        number:
+          min: 1
+          max: 3
+    water:
+      selector:
+        number:
+          min: 0
+          max: 3
+    times:
+      selector:
+        number:
+          min: 1
+          max: 2
+set_room_order:
+  fields:
+    rooms:
+      required: true
+      selector:
+        object:
+join_rooms:
+  fields:
+    rooms:
+      required: true
+      selector:
+        object:
+split_room:
+  fields:
+    room:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 59
+    line:
+      required: true
+      selector:
+        object:
+set_schedule:
+  fields:
+    schedule:
+      required: true
+      selector:
+        object:

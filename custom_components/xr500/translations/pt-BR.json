@@ -1,0 +1,482 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Robô XR500",
+        "description": "Para ver o mapa, informe a chave de um projeto em platform.tuya.com, com a sua conta do Smart Life vinculada e o serviço \"Sweeping Robot Open Service\". Sem a chave, tudo menos o mapa funciona.",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "region": "Data center do projeto"
+        }
+      },
+      "reconfigure": {
+        "title": "Robô XR500",
+        "description": "Para ver o mapa, informe a chave de um projeto em platform.tuya.com, com a sua conta do Smart Life vinculada e o serviço \"Sweeping Robot Open Service\". Sem a chave, tudo menos o mapa funciona.",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "region": "Data center do projeto"
+        }
+      }
+    },
+    "error": {
+      "no_robot": "O robô não foi encontrado na integração Tuya.",
+      "both": "Preencha os dois campos ou deixe os dois vazios.",
+      "no_map": "A Tuya não tem mapa deste robô. Abra o mapa no app e tente de novo.",
+      "cloud": "A Tuya recusou: {detail}"
+    },
+    "abort": {
+      "single_instance_allowed": "O robô já está configurado.",
+      "reconfigure_successful": "Chave salva."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nomes das salas",
+        "description": "Uma sala por linha, com o número que aparece no mapa. Exemplo: 8: Cozinha",
+        "data": {
+          "rooms": "Salas"
+        }
+      }
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "us": "Oeste dos EUA (Western America)",
+        "us-e": "Leste dos EUA (Eastern America)",
+        "eu": "Europa Central",
+        "cn": "China",
+        "in": "Índia"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "map_refused": {
+        "name": "Mapa recusado pela Tuya",
+        "state_attributes": {
+          "reason": {
+            "name": "Motivo"
+          }
+        }
+      }
+    },
+    "button": {
+      "forward": {
+        "name": "Andar para frente"
+      },
+      "backward": {
+        "name": "Andar para trás"
+      },
+      "turn_left": {
+        "name": "Virar à esquerda"
+      },
+      "turn_right": {
+        "name": "Virar à direita"
+      },
+      "stop_driving": {
+        "name": "Parar de andar"
+      },
+      "clean_room": {
+        "name": "Limpar sala escolhida"
+      },
+      "save_map": {
+        "name": "Salvar mapa atual"
+      },
+      "refresh_map": {
+        "name": "Atualizar mapa"
+      },
+      "use_saved_map": {
+        "name": "Usar mapa salvo"
+      }
+    },
+    "image": {
+      "map": {
+        "name": "Mapa",
+        "state_attributes": {
+          "rooms": {
+            "name": "Salas"
+          }
+        }
+      },
+      "saved_map": {
+        "name": "Mapa salvo"
+      }
+    },
+    "select": {
+      "water": {
+        "name": "Água",
+        "state": {
+          "closed": "Sem água",
+          "low": "Baixo",
+          "middle": "Médio",
+          "high": "Alto"
+        }
+      },
+      "room": {
+        "name": "Sala"
+      },
+      "saved_map": {
+        "name": "Mapa salvo"
+      }
+    },
+    "sensor": {
+      "activity": {
+        "name": "Situação",
+        "state": {
+          "standby": "Parado",
+          "zone_clean": "Limpando uma área",
+          "part_clean": "Limpando um ponto",
+          "cleaning": "Limpando",
+          "paused": "Pausado",
+          "goto_pos": "Indo até o ponto",
+          "pos_arrived": "Chegou ao ponto",
+          "pos_unarrive": "Não chegou ao ponto",
+          "goto_charge": "Voltando à base",
+          "charging": "Carregando",
+          "charge_done": "Na base, carregado",
+          "sleep": "Dormindo"
+        }
+      },
+      "fault": {
+        "name": "Código de falha",
+        "state": {
+          "none": "Nenhuma"
+        }
+      }
+    },
+    "switch": {
+      "resume_after_charging": {
+        "name": "Continuar após recarregar"
+      }
+    },
+    "time": {
+      "quiet_start": {
+        "name": "Não perturbe: início"
+      },
+      "quiet_end": {
+        "name": "Não perturbe: fim"
+      }
+    }
+  },
+  "exceptions": {
+    "not_set_up": {
+      "message": "O robô não está configurado"
+    },
+    "offline": {
+      "message": "O robô está sem conexão"
+    },
+    "command_failed": {
+      "message": "O robô não aceitou o comando {command}: {error}"
+    },
+    "unknown_rooms": {
+      "message": "Salas que não estão no mapa: {rooms}"
+    },
+    "busy": {
+      "message": "O robô ainda está respondendo ao pedido anterior"
+    },
+    "no_answer": {
+      "message": "O robô não respondeu. Confira no app se mudou"
+    },
+    "refused": {
+      "message": "O robô recusou a mudança"
+    },
+    "not_docked": {
+      "message": "Deixe o robô na base primeiro"
+    },
+    "no_map": {
+      "message": "Ainda não há mapa do robô"
+    },
+    "outside_map": {
+      "message": "Esse lugar está fora do mapa"
+    },
+    "outside_house": {
+      "message": "Esse lugar está fora da casa"
+    },
+    "area_too_small": {
+      "message": "Área pequena demais: use pelo menos 30 cm de lado"
+    },
+    "limits_unknown": {
+      "message": "Nada foi mudado: o robô não informou as paredes e áreas que já existem. Tente de novo"
+    },
+    "name_too_long": {
+      "message": "Nome longo demais: use até 19 letras (as com acento contam em dobro)"
+    },
+    "map_late": {
+      "message": "O robô aceitou a mudança, mas o mapa novo ainda não chegou. Toque em Atualizar mapa daqui a pouco"
+    },
+    "unknown_cleaning": {
+      "message": "Essa limpeza não está no histórico"
+    },
+    "cleaning_unreadable": {
+      "message": "O mapa dessa limpeza não pôde ser lido: {error}"
+    },
+    "choose_saved_map": {
+      "message": "Escolha um mapa salvo primeiro"
+    },
+    "saved_map_refused": {
+      "message": "A Tuya não entregou o mapa salvo: {error}"
+    },
+    "choose_room": {
+      "message": "Escolha uma sala primeiro"
+    },
+    "water_read_only": {
+      "message": "O robô mostra \"Sem água\" sozinho; não é possível escolher"
+    },
+    "quiet_hours_unknown": {
+      "message": "O robô ainda não informou o horário atual"
+    }
+  },
+  "services": {
+    "clean_rooms": {
+      "name": "Limpar salas",
+      "description": "Limpa uma ou mais salas do mapa.",
+      "fields": {
+        "rooms": {
+          "name": "Salas",
+          "description": "Números das salas."
+        },
+        "times": {
+          "name": "Vezes",
+          "description": "Quantas vezes passar em cada sala."
+        }
+      }
+    },
+    "clean_areas": {
+      "name": "Limpar áreas",
+      "description": "Limpa até 5 retângulos do mapa.",
+      "fields": {
+        "areas": {
+          "name": "Áreas",
+          "description": "Retângulos [x1, y1, x2, y2], em células do mapa."
+        },
+        "times": {
+          "name": "Vezes",
+          "description": "1 ou 2."
+        }
+      }
+    },
+    "clean_spot": {
+      "name": "Limpar um ponto",
+      "description": "Vai até um ponto do mapa e limpa ali.",
+      "fields": {
+        "x": {
+          "name": "X",
+          "description": "Em células do mapa."
+        },
+        "y": {
+          "name": "Y",
+          "description": "Em células do mapa."
+        }
+      }
+    },
+    "set_walls": {
+      "name": "Definir paredes virtuais",
+      "description": "Troca a lista inteira de paredes virtuais do robô.",
+      "fields": {
+        "walls": {
+          "name": "Paredes",
+          "description": "Linhas [x1, y1, x2, y2], em células do mapa."
+        }
+      }
+    },
+    "set_no_go_areas": {
+      "name": "Definir áreas proibidas",
+      "description": "Troca a lista inteira de áreas proibidas do robô.",
+      "fields": {
+        "areas": {
+          "name": "Áreas",
+          "description": "Itens com area [x1, y1, x2, y2] e kind: 0 não entrar, 1 não aspirar, 2 não passar pano."
+        }
+      }
+    },
+    "set_room": {
+      "name": "Ajustar sala",
+      "description": "Muda o nome, a sucção, a água e quantas vezes passar em uma sala.",
+      "fields": {
+        "room": {
+          "name": "Sala",
+          "description": "Número da sala."
+        },
+        "name": {
+          "name": "Nome",
+          "description": "Até 19 letras."
+        },
+        "suction": {
+          "name": "Sucção",
+          "description": "1 fraca, 2 normal, 3 forte."
+        },
+        "water": {
+          "name": "Água",
+          "description": "0 sem, 1 baixa, 2 média, 3 alta."
+        },
+        "times": {
+          "name": "Vezes",
+          "description": "1 ou 2."
+        }
+      }
+    },
+    "set_room_order": {
+      "name": "Definir ordem das salas",
+      "description": "Guarda no robô a ordem para limpar a casa toda. Uma lista vazia tira a ordem.",
+      "fields": {
+        "rooms": {
+          "name": "Salas",
+          "description": "Números das salas, em ordem."
+        }
+      }
+    },
+    "join_rooms": {
+      "name": "Juntar salas",
+      "description": "Junta duas salas vizinhas no mapa do robô.",
+      "fields": {
+        "rooms": {
+          "name": "Salas",
+          "description": "Os dois números."
+        }
+      }
+    },
+    "split_room": {
+      "name": "Dividir sala",
+      "description": "Divide uma sala do mapa do robô por uma linha.",
+      "fields": {
+        "room": {
+          "name": "Sala",
+          "description": "Número da sala."
+        },
+        "line": {
+          "name": "Linha",
+          "description": "[x1, y1, x2, y2], em células do mapa."
+        }
+      }
+    },
+    "set_schedule": {
+      "name": "Definir agenda",
+      "description": "Troca a lista inteira de limpezas agendadas no Home Assistant.",
+      "fields": {
+        "schedule": {
+          "name": "Agenda",
+          "description": "Itens com time (hora), days (0 = segunda), rooms (salas), times (vezes) e enabled (ativa)."
+        }
+      }
+    }
+  },
+  "common": {
+    "room": "Sala {number}",
+    "map": "Mapa",
+    "not_started": "A limpeza das {time} não começou: {reason}",
+    "mode_rooms": "Salas",
+    "mode_area": "Área",
+    "mode_spot": "Ponto",
+    "mode_no_go": "Proibir",
+    "mode_wall": "Parede",
+    "mode_edit": "Editar",
+    "mode_schedule": "Agenda",
+    "mode_history": "Histórico",
+    "suction": "Sucção",
+    "suction_low": "Fraca",
+    "suction_normal": "Normal",
+    "suction_high": "Forte",
+    "water": "Água",
+    "water_none": "Sem",
+    "water_low": "Baixa",
+    "water_medium": "Média",
+    "water_high": "Alta",
+    "no_entry": "Não entrar",
+    "no_vacuum": "Não aspirar",
+    "no_mop": "Não passar pano",
+    "passes": "Passar",
+    "times": "Vezes",
+    "once": "1 vez",
+    "twice": "2 vezes",
+    "map_label": "Mapa do robô",
+    "full_screen": "Tela cheia",
+    "leave_full_screen": "Sair da tela cheia",
+    "zoom_in": "Aproximar",
+    "zoom_out": "Afastar",
+    "loading": "Carregando o mapa…",
+    "no_map_yet": "Ainda não há mapa do robô.",
+    "no_home_assistant": "Sem resposta do Home Assistant",
+    "sending": "Enviando ao robô…",
+    "failed": "Não funcionou",
+    "discard": "Descartar o que não foi salvo?",
+    "cleaning_starts": "Limpeza começando",
+    "choose_rooms": "Toque nas salas para escolher. Elas são enviadas na ordem do toque.",
+    "clean_all": "Limpar tudo",
+    "clean_these": "Limpar {rooms}",
+    "choose_order": "Escolher a ordem",
+    "change_order": "Mudar a ordem",
+    "house_order": "Ordem da casa toda: {rooms}",
+    "no_house_order": "Casa toda: sem ordem escolhida, o robô decide.",
+    "order": "Ordem",
+    "order_help": "Toque nas salas na ordem em que devem ser limpas. Toque de novo para tirar uma sala. Vale para a casa toda.",
+    "without_number_one": "Falta 1 sala sem número.",
+    "without_number": "Faltam {count} salas sem número.",
+    "save_order": "Salvar ordem",
+    "order_saved": "Ordem salva",
+    "start_again": "Recomeçar",
+    "remove_order": "Tirar a ordem do robô",
+    "remove_order_ask": "Tirar a ordem? O robô volta a decidir sozinho.",
+    "order_removed": "Ordem tirada",
+    "room_settings": "Ajustes desta sala, guardados no robô:",
+    "name": "Nome",
+    "room_name": "Nome da sala",
+    "save_room": "Salvar ajustes da sala",
+    "settings_saved": "Ajustes salvos",
+    "area_help": "Arraste a área para o lugar certo e puxe os cantos para mudar o tamanho. Fora dela, o dedo move o mapa.",
+    "add_area": "Adicionar área",
+    "clean_areas": "Limpar áreas",
+    "undo": "Desfazer",
+    "spot_help": "Toque no lugar do mapa para onde o robô deve ir limpar.",
+    "clean_here": "Limpar aqui",
+    "on_the_way": "O robô está indo",
+    "limits_not_known": "O robô ainda não informou as paredes e áreas que já existem. Espere um pouco.",
+    "remove_item": "Tirar {number}",
+    "save_in_robot": "Salvar no robô",
+    "areas_saved": "Áreas salvas",
+    "wall_help": "O robô não passa por uma parede virtual. Arraste a parede ou puxe as pontas. Fora dela, o dedo move o mapa.",
+    "add_wall": "Adicionar parede",
+    "wall_of": "Parede de {meters} m",
+    "walls_saved": "Paredes salvas",
+    "area_too_small": "Área pequena demais: desenhe pelo menos 30 cm de lado",
+    "line_too_short": "Linha curta demais",
+    "join_rooms": "Juntar salas",
+    "split_room": "Dividir sala",
+    "join_help": "Toque em duas salas vizinhas.",
+    "split_choose": "Toque na sala que quer dividir.",
+    "split_help": "Arraste a linha ou puxe as pontas até ela cortar a sala de um lado ao outro. Fora da linha, o dedo move o mapa.",
+    "needs_dock": "O robô precisa estar na base.",
+    "join": "Juntar",
+    "split": "Dividir",
+    "join_ask": "Juntar {rooms}?",
+    "split_ask": "Dividir {room}?",
+    "map_warning": "Isso muda o mapa do robô. Os números das salas podem mudar. Para voltar atrás, use um mapa salvo.",
+    "rooms_joined": "Salas juntadas",
+    "room_split": "Sala dividida",
+    "every_day": "todo dia",
+    "whole_house": "Casa toda",
+    "is_on": "Ligada",
+    "is_off": "Desligada",
+    "schedule_saved": "Agenda salva",
+    "delete_time": "Apagar horário",
+    "delete_time_ask": "Apagar a limpeza das {time}?",
+    "time_deleted": "Horário apagado",
+    "no_schedule": "Nenhuma limpeza agendada no Home Assistant. As agendadas no app não aparecem aqui.",
+    "new_time": "Novo horário",
+    "time": "Hora",
+    "no_room_whole_house": "Sem sala escolhida, limpa a casa toda.",
+    "save_time": "Salvar horário",
+    "time_saved": "Horário salvo",
+    "choose_time_day": "Escolha a hora e pelo menos um dia",
+    "cancel": "Cancelar",
+    "fetching_map": "Buscando o mapa…",
+    "no_history": "Nenhuma limpeza ainda, ou a Tuya não respondeu.",
+    "back_to_map": "Voltar ao mapa atual",
+    "history_help": "Toque em uma limpeza para ver o mapa e o caminho dela.",
+    "cleaned": "{area} m² em {minutes} min",
+    "see": "Ver"
+  }
+}

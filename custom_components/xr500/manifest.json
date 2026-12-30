@@ -1,0 +1,21 @@
+{
+  "domain": "xr500",
+  "name": "XR500 Robot Vacuum",
+  "codeowners": [
+    "@pedrolucasmag"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "tuya",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/pedrolucasmag/ha-xr500",
+  "integration_type": "device",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/pedrolucasmag/ha-xr500/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}
