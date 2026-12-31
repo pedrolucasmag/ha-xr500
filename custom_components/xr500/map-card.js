@@ -127,10 +127,11 @@ class XR500Map extends HTMLElement {
   async run(service, data, done, domain = "xr500") {
     if (this.busy) return false;
     this.busy = true; this.message = { text: this.t("sending") }; this.render(true);
+    const from = this.robotState;
     let worked = false;
     try {
       await this._hass.callService(domain, service, data);
-      this.message = { text: this.t(done) }; worked = true;
+      this.message = { text: this.t(done), from }; worked = true;
     } catch (err) {
       this.message = { text: this.explain(err), bad: true };
     }
@@ -475,11 +476,21 @@ class XR500Map extends HTMLElement {
   go(key, name, action, disabled, extra) { return this.button(this.t(key), name, action, disabled, extra); }
   button(text, name, action, disabled, extra = "go") { return h("button", { class: extra, disabled: this.busy || !!disabled, onclick: action }, icon(name), text); }
 
+  // What the robot is doing, from the vacuum entity: the main button follows it.
+  get robotState() { const state = this._hass && this._hass.states[this.config.vacuum]; return state ? state.state : ""; }
+  mainButtons(order) {
+    const send = (key, name, service, done, extra) => this.go(key, name, () => this.run(service, { entity_id: this.config.vacuum }, done, "vacuum"), false, extra);
+    const back = () => send("to_dock", "mdi:home-import-outline", "return_to_base", "going_to_dock", "");
+    if (this.robotState === "cleaning") return [send("pause", "mdi:pause", "pause", "pause_sent"), back()];
+    if (this.robotState === "paused") return [send("continue", "mdi:play", "start", "cleaning_starts"), back()];
+    return [send("clean_all", "mdi:play", "start", "cleaning_starts"),
+      this.go(order.length ? "change_order" : "choose_order", "mdi:sort-numeric-ascending", () => this.openOrder(), false, "")];
+  }
+
   panelRooms() {
-    const { picked } = this, names = this.list(picked.map((id) => this.room(id))), vacuum = this.config.vacuum, order = this.savedOrder();
+    const { picked } = this, names = this.list(picked.map((id) => this.room(id))), order = this.savedOrder();
     if (!picked.length) return [h("p", { class: "note" }, this.t("choose_rooms")),
-      h("div", { class: "row" }, this.go("clean_all", "mdi:play", () => this.run("start", { entity_id: vacuum }, "cleaning_starts", "vacuum")),
-        this.go(order.length ? "change_order" : "choose_order", "mdi:sort-numeric-ascending", () => this.openOrder(), false, "")),
+      h("div", { class: "row" }, this.mainButtons(order)),
       h("p", { class: "note" }, order.length ? this.t("house_order", { rooms: this.inOrder(order) }) : this.t("no_house_order"))];
     const out = [this.choice("passes", TIMES, this.times, (v) => { this.times = v; }), h("div", { class: "row" },
       this.button(this.t("clean_these", { rooms: names }), "mdi:broom", () => this.run("clean_rooms", { rooms: picked, times: this.times }, "cleaning_starts")))];
@@ -593,6 +604,7 @@ class XR500Map extends HTMLElement {
   }
 
   render(force) {
+    if (this.message && "from" in this.message && this.message.from !== this.robotState) this.message = null;  // it did what was asked
     const root = this.shadowRoot;
     if (!this.svg) {
       this.svg = s("svg", { role: "img" });

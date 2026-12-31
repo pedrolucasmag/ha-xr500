@@ -28,6 +28,7 @@ DOMAIN, PRODUCT = "xr500", "kljjvealoaepeysi"
 CONF_ID, CONF_SECRET, CONF_REGION, CONF_ROOMS = "access_id", "access_secret", "region", "rooms"
 WORKING = {"zone_clean", "part_clean", "cleaning", "goto_pos", "pos_arrived", "goto_charge"}
 RESTING = {"standby", "charging", "charge_done", "sleep"}
+UNLISTED = {"smart", "repositing"}  # cleaning; seen only when Home Assistant starts, never as a change
 _LOGGER = logging.getLogger(__name__)
 type RobotEntry = ConfigEntry[Robot]
 
@@ -137,11 +138,11 @@ class Robot:
         (home-assistant/core issue 178209), so the start switch tells. "pause" is true while it cleans: do not use it.
         "fault" is dropped too: a robot stopped by a fault would look docked, so the fault code tells."""
         status = self.status("status")
-        if status in RESTING and self.status("power_go") and self.status("mode") not in (None, "chargego"):
+        if status in RESTING | UNLISTED and self.status("power_go") and self.status("mode") not in (None, "chargego"):
             return "cleaning"
-        if status in RESTING and self.status("fault"):
+        if status in RESTING | UNLISTED and self.status("fault"):
             return "fault"
-        return status
+        return "standby" if status in UNLISTED else status
 
     async def send(self, code: str, value) -> None:
         found = find_device(self.hass)
