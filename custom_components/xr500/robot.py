@@ -28,7 +28,8 @@ DOMAIN, PRODUCT = "xr500", "kljjvealoaepeysi"
 CONF_ID, CONF_SECRET, CONF_REGION, CONF_ROOMS = "access_id", "access_secret", "region", "rooms"
 WORKING = {"zone_clean", "part_clean", "cleaning", "goto_pos", "pos_arrived", "goto_charge", "repositing"}
 RESTING = {"standby", "charging", "charge_done", "sleep"}
-UNLISTED = {"smart", "repositing"}  # cleaning, and finding its place first. Tuya never sends these as a change: they must be asked for
+# The rest ("smart", "select_room", "repositing" while finding its place) means cleaning. Tuya never sends those as a change: ask for them.
+LISTED = WORKING - {"repositing"} | RESTING | {"paused", "pos_unarrive", "fault"}
 ASK_EVERY, MAP_EVERY = timedelta(seconds=30), timedelta(seconds=15)
 _LOGGER = logging.getLogger(__name__)
 type RobotEntry = ConfigEntry[Robot]
@@ -123,7 +124,7 @@ class Robot:
         entry.async_on_unload(async_track_time_change(self.hass, self._run_schedule, second=0))
         entry.async_on_unload(async_dispatcher_connect(self.hass, f"tuya_entry_update_{self.device_id}", self._updated))
         entry.async_on_unload(async_track_time_interval(self.hass, self._ask_status, ASK_EVERY))
-        entry.async_create_background_task(self.hass, self._ask_status(), "xr500 status")
+        entry.async_create_background_task(self.hass, self._ask_now(), "xr500 status")
         if self.cloud:
             entry.async_on_unload(async_track_time_interval(self.hass, self._tick, MAP_EVERY))
             entry.async_create_background_task(self.hass, self.refresh_map(), "xr500 map")
@@ -139,21 +140,28 @@ class Robot:
 
     @property
     def activity(self) -> str | None:
-        """While cleaning, this robot says "smart" or "repositing". Tuya's cloud does not know those and keeps the old status
+        """While cleaning, this robot says "smart", "select_room" or "repositing". Tuya's cloud does not know those and keeps the old status
         (home-assistant/core issue 178209), so the start switch tells until _ask_status gets the real one. "pause" is true while it cleans: do not use it.
         "fault" is dropped too: a robot stopped by a fault would look docked, so the fault code tells."""
-        if self._asked in UNLISTED:
+        if self._asked and self._asked not in LISTED:
             return "repositing" if self._asked == "repositing" else "cleaning"
-        status = self._asked or self.status("status")
-        if status in RESTING | UNLISTED and self.status("power_go") and self.status("mode") not in (None, "chargego"):
+        if (status := self._asked or self.status("status")) is None:
+            return None
+        unsure = status in RESTING or status not in LISTED
+        if unsure and self.status("power_go") and self.status("mode") not in (None, "chargego"):
             return "cleaning"
-        if status in RESTING | UNLISTED and self.status("fault"):
+        if unsure and self.status("fault"):
             return "fault"
-        return "standby" if status in UNLISTED else status
+        return status if status in LISTED else "standby"
 
-    async def _ask_status(self, _now=None) -> None:
+    async def _ask_now(self, _now=None) -> None:
+        await self._ask_status(always=True)
+
+    async def _ask_status(self, _now=None, always: bool = False) -> None:
         """Only while it cleans or is paused: after a pause, Tuya does not say that it went on either."""
-        if self.activity not in (WORKING | {"paused"}) - {"goto_charge"} or not (found := find_device(self.hass)) or not found[1].online:
+        if not always and self.activity not in (WORKING | {"paused"}) - {"goto_charge"}:
+            return
+        if not (found := find_device(self.hass)) or not found[1].online:
             return
         changes, asked = self._changes, None
         try:
@@ -164,7 +172,7 @@ class Robot:
             _LOGGER.debug("Status not read: %s", err)
         if changes == self._changes and asked != self._asked:
             _LOGGER.debug("Status asked: %s", asked)
-            found_place, self._asked = self._asked == "repositing" and asked == "smart", asked
+            found_place, self._asked = self._asked == "repositing" and asked not in LISTED | {None, "repositing"}, asked
             self._updated()
             if found_place:  # the new map comes now
                 await self.refresh_map()
@@ -439,6 +447,8 @@ class Robot:
         working = self.activity in WORKING
         if working and not self._was_working:
             async_call_later(self.hass, 5, self._ask_status)
+        elif not working and {"power_go", "clean_area", "clean_time"} & set(codes or ()):  # a cleaning of rooms starts like this
+            async_call_later(self.hass, 2, self._ask_now)
         if self._was_working and not working and self.cloud:
             async_call_later(self.hass, 20, self._after_cleaning)
         self._was_working = working
