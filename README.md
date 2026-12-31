@@ -3,6 +3,8 @@
 Adds the map and the missing functions of the Liectroux XR500 laser robot vacuum to Home Assistant. It works next to the official
 Tuya integration, which must be set up first.
 
+**Which robots:** only robots with the Tuya product ID `kljjvealoaepeysi`. The same robot is sold under several names, and some may have another ID.
+
 **This is an unofficial project. It is not affiliated with, or endorsed by, Liectroux, Tuya or any brand that sells this robot.**
 
 | Rooms | Order | Split a room | Schedule |
@@ -27,10 +29,6 @@ Entity IDs are made from the names in the language of your server.
 
 To add a language, copy `custom_components/xr500/translations/en.json` to `<language>.json` and translate the values. Nothing in the code
 needs to change.
-
-## Which robots
-
-Only robots with the Tuya product ID `kljjvealoaepeysi`. The same robot is sold under several names, and some may have another ID.
 
 ## Install
 
