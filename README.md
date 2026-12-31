@@ -51,6 +51,7 @@ vacuum: vacuum.xr500
 watch:
   - image.your_robot_map
   - vacuum.xr500
+  - sensor.your_robot_activity
 ```
 
 ## What was tested

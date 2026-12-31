@@ -26,9 +26,10 @@ from .cloud import Cleaning, Cloud, CloudError, SavedMap
 
 DOMAIN, PRODUCT = "xr500", "kljjvealoaepeysi"
 CONF_ID, CONF_SECRET, CONF_REGION, CONF_ROOMS = "access_id", "access_secret", "region", "rooms"
-WORKING = {"zone_clean", "part_clean", "cleaning", "goto_pos", "pos_arrived", "goto_charge"}
+WORKING = {"zone_clean", "part_clean", "cleaning", "goto_pos", "pos_arrived", "goto_charge", "repositing"}
 RESTING = {"standby", "charging", "charge_done", "sleep"}
-UNLISTED = {"smart", "repositing"}  # cleaning; seen only when Home Assistant starts, never as a change
+UNLISTED = {"smart", "repositing"}  # cleaning, and finding its place first. Tuya never sends these as a change: they must be asked for
+ASK_EVERY = timedelta(seconds=30)
 _LOGGER = logging.getLogger(__name__)
 type RobotEntry = ConfigEntry[Robot]
 
@@ -88,6 +89,8 @@ class Robot:
         self._plans = Store(hass, 1, f"{DOMAIN}_schedule", private=True)
         self._words: dict[str, str] = {}
         self._busy = self._was_working = self._following = False
+        self._asked: str | None = None  # the status Tuya gave when asked; a change it sends later counts more
+        self._changes = 0
         self._last_try = dt_util.utcnow() - timedelta(days=1)
 
     @property
@@ -119,6 +122,8 @@ class Robot:
         self._keep_limits(self.status("command_trans"))
         entry.async_on_unload(async_track_time_change(self.hass, self._run_schedule, second=0))
         entry.async_on_unload(async_dispatcher_connect(self.hass, f"tuya_entry_update_{self.device_id}", self._updated))
+        entry.async_on_unload(async_track_time_interval(self.hass, self._ask_status, ASK_EVERY))
+        entry.async_create_background_task(self.hass, self._ask_status(), "xr500 status")
         if self.cloud:
             entry.async_on_unload(async_track_time_interval(self.hass, self._tick, timedelta(minutes=1)))
             entry.async_create_background_task(self.hass, self.refresh_map(), "xr500 map")
@@ -135,14 +140,32 @@ class Robot:
     @property
     def activity(self) -> str | None:
         """While cleaning, this robot says "smart" or "repositing". Tuya's cloud does not know those and keeps the old status
-        (home-assistant/core issue 178209), so the start switch tells. "pause" is true while it cleans: do not use it.
+        (home-assistant/core issue 178209), so the start switch tells until _ask_status gets the real one. "pause" is true while it cleans: do not use it.
         "fault" is dropped too: a robot stopped by a fault would look docked, so the fault code tells."""
-        status = self.status("status")
+        if self._asked in UNLISTED:
+            return "repositing" if self._asked == "repositing" else "cleaning"
+        status = self._asked or self.status("status")
         if status in RESTING | UNLISTED and self.status("power_go") and self.status("mode") not in (None, "chargego"):
             return "cleaning"
         if status in RESTING | UNLISTED and self.status("fault"):
             return "fault"
         return "standby" if status in UNLISTED else status
+
+    async def _ask_status(self, _now=None) -> None:
+        """Only while it cleans or is paused: after a pause, Tuya does not say that it went on either."""
+        if self.activity not in (WORKING | {"paused"}) - {"goto_charge"} or not (found := find_device(self.hass)) or not found[1].online:
+            return
+        changes, asked = self._changes, None
+        try:
+            answer = await self.hass.async_add_executor_job(
+                found[0].device_repository.api.get, "/v1.0/m/life/ha/devices/detail", {"devIds": self.device_id})
+            asked = next((s.get("value") for d in answer["result"] for s in d["status"] if s.get("code") == "status"), None)
+        except Exception as err:  # the Tuya library raises several unrelated types
+            _LOGGER.debug("Status not read: %s", err)
+        if changes == self._changes and asked != self._asked:
+            _LOGGER.debug("Status asked: %s", asked)
+            self._asked = asked
+            self._updated()
 
     async def send(self, code: str, value) -> None:
         found = find_device(self.hass)
@@ -346,6 +369,7 @@ class Robot:
         known = self.map and self.walls is not None and self.areas is not None
         return {"map": self.card_map, "walls": protocol.read_walls(self.map, self.walls) if known else None,
                 "areas": protocol.read_areas(self.map, self.areas) if known else None, "working": self.activity in WORKING, "docked": self.activity in ("charging", "charge_done"),
+                "finding_place": self.activity == "repositing",
                 "time": self.image_time.isoformat() if self.image_time else None, "schedule": self.schedule,
                 "history": [{"id": c.record, "time": c.time, "minutes": c.minutes, "m2": c.area} for c in self.cleanings]}
 
@@ -408,7 +432,11 @@ class Robot:
             data = protocol.frames(self.status("command_trans")).get(self._answer[0])
             if data is not None and (worked := self._answer[1](data)) is not None:
                 self._answer[2].set_result(worked)
+        if {"status", "mode", "power_go", "fault"} & set(codes or ()):
+            self._asked, self._changes = None, self._changes + 1
         working = self.activity in WORKING
+        if working and not self._was_working:
+            async_call_later(self.hass, 5, self._ask_status)
         if self._was_working and not working and self.cloud:
             async_call_later(self.hass, 20, self._after_cleaning)
         self._was_working = working

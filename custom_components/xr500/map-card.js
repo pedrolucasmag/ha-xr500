@@ -630,6 +630,7 @@ class XR500Map extends HTMLElement {
     const needsMap = !["schedule", "history"].includes(this.mode) && !this.data.map;
     const body = needsMap ? [h("p", { class: "note" }, this.t("no_map_yet"))] : this[PANELS[this.mode]]();
     this.panel.replaceChildren(h("div", { class: "modes" }, MODES.map(([id, name]) => h("button", { class: id === this.mode ? "on" : "", "aria-pressed": String(id === this.mode), disabled: this.busy, onclick: () => this.setMode(id) }, icon(name), this.t(`mode_${id}`)))),
+      this.data.finding_place && !this.past ? h("p", { class: "note", role: "status" }, this.t("finding_place")) : "",
       ...body.filter(Boolean), ...(this.message || this.problem ? [h("div", { class: `msg${this.problem || this.message.bad ? " err" : ""}`, role: "status" }, this.problem || this.message.text)] : []));
     const now = this.panel.querySelector(".list");
     if (now) now.scrollTop = scroll;

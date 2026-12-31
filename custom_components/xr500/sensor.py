@@ -4,7 +4,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 
 from .robot import RobotEntity
 
-STATES = ["standby", "zone_clean", "part_clean", "cleaning", "paused", "goto_pos", "pos_arrived", "pos_unarrive", "goto_charge", "charging",
+STATES = ["standby", "zone_clean", "part_clean", "cleaning", "repositing", "paused", "goto_pos", "pos_arrived", "pos_unarrive", "goto_charge", "charging",
           "charge_done", "sleep", "fault"]
 
 

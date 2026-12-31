@@ -7,6 +7,7 @@ from homeassistant.components.vacuum import StateVacuumEntity, VacuumActivity, V
 from .robot import RobotEntity
 
 ACTIVITIES = {"zone_clean": VacuumActivity.CLEANING, "part_clean": VacuumActivity.CLEANING, "cleaning": VacuumActivity.CLEANING,
+              "repositing": VacuumActivity.CLEANING,
               "goto_pos": VacuumActivity.CLEANING, "pos_arrived": VacuumActivity.CLEANING, "pos_unarrive": VacuumActivity.IDLE,
               "paused": VacuumActivity.PAUSED, "goto_charge": VacuumActivity.RETURNING, "charging": VacuumActivity.DOCKED,
               "charge_done": VacuumActivity.DOCKED, "standby": VacuumActivity.IDLE, "sleep": VacuumActivity.IDLE,
