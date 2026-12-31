@@ -29,7 +29,7 @@ CONF_ID, CONF_SECRET, CONF_REGION, CONF_ROOMS = "access_id", "access_secret", "r
 WORKING = {"zone_clean", "part_clean", "cleaning", "goto_pos", "pos_arrived", "goto_charge", "repositing"}
 RESTING = {"standby", "charging", "charge_done", "sleep"}
 UNLISTED = {"smart", "repositing"}  # cleaning, and finding its place first. Tuya never sends these as a change: they must be asked for
-ASK_EVERY = timedelta(seconds=30)
+ASK_EVERY, MAP_EVERY = timedelta(seconds=30), timedelta(seconds=15)
 _LOGGER = logging.getLogger(__name__)
 type RobotEntry = ConfigEntry[Robot]
 
@@ -125,7 +125,7 @@ class Robot:
         entry.async_on_unload(async_track_time_interval(self.hass, self._ask_status, ASK_EVERY))
         entry.async_create_background_task(self.hass, self._ask_status(), "xr500 status")
         if self.cloud:
-            entry.async_on_unload(async_track_time_interval(self.hass, self._tick, timedelta(minutes=1)))
+            entry.async_on_unload(async_track_time_interval(self.hass, self._tick, MAP_EVERY))
             entry.async_create_background_task(self.hass, self.refresh_map(), "xr500 map")
         entry.async_create_background_task(self.hass, self.read_limits(), "xr500 limits")
 
@@ -164,8 +164,10 @@ class Robot:
             _LOGGER.debug("Status not read: %s", err)
         if changes == self._changes and asked != self._asked:
             _LOGGER.debug("Status asked: %s", asked)
-            self._asked = asked
+            found_place, self._asked = self._asked == "repositing" and asked == "smart", asked
             self._updated()
+            if found_place:  # the new map comes now
+                await self.refresh_map()
 
     async def send(self, code: str, value) -> None:
         found = find_device(self.hass)
@@ -448,7 +450,9 @@ class Robot:
             await self.read_limits()
 
     async def _tick(self, _now) -> None:
-        wait = timedelta(seconds=50) if self.activity in WORKING else timedelta(hours=6) if self.map else timedelta(minutes=30)
+        # A little less than the timer, or every second turn would be skipped.
+        fast = MAP_EVERY - timedelta(seconds=3) if not self.refused else timedelta(minutes=1)
+        wait = fast if self.activity in WORKING else timedelta(hours=6) if self.map else timedelta(minutes=30)
         if dt_util.utcnow() - self._last_try >= wait:
             await self.refresh_map()
 
