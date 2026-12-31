@@ -23,6 +23,7 @@ Tuya integration leaves out. Read [README.md](README.md) first; this file only a
 - It moves walls by about half a cell when it saves them. Do not compare them exactly.
 - After joining or splitting rooms, the new map can take up to a minute. Ask again until it changes.
 - It answers version 1 of Tuya's laser robot protocol. It does not answer version 2, its timers (0x31) or obstacles (0x37).
+- Tuya's cloud drops the status it sends while cleaning and on a fault. Read `Robot.activity`, never the Tuya vacuum entity.
 - `foward` in `button.py` is the robot's own spelling. Do not correct it.
 
 ## Rules

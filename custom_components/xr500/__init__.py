@@ -16,7 +16,8 @@ from homeassistant.loader import async_get_integration
 
 from .robot import DOMAIN, Robot, RobotEntry, RobotError, find_device
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.IMAGE, Platform.SELECT, Platform.SENSOR, Platform.SWITCH, Platform.TIME]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.IMAGE, Platform.SELECT, Platform.SENSOR, Platform.SWITCH, Platform.TIME,
+             Platform.VACUUM]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLACES = vol.All([vol.All(vol.Coerce(float), vol.Range(0, 3000))], vol.Length(4, 4))
 ROOM, TIMES = vol.All(vol.Coerce(int), vol.Range(0, 59)), vol.All(vol.Coerce(int), vol.Range(1, 2))

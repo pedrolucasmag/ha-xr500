@@ -16,6 +16,7 @@ The house in the pictures is made up.
 ## What it does
 
 - Dashboard card with the map: zoom, full screen, the path of the current cleaning.
+- A robot entity that shows when it is cleaning or stopped by a fault. Tuya's own entity stays "docked" while this robot cleans.
 - Clean rooms, areas or one spot. Set the order of the rooms.
 - Name rooms and set their suction, water and number of passes. Join and split rooms.
 - Virtual walls and forbidden areas.
@@ -39,20 +40,24 @@ needs to change.
 The map needs your own project at [platform.tuya.com](https://platform.tuya.com), linked to your Smart Life account, with the services
 IoT Core and Sweeping Robot Open Service. Tuya may limit or charge for them. Without the key, everything but the map works.
 
+Use this integration's robot entity in dashboards and automations, not the one from Tuya. Its name is **XR500**, so it is normally
+`vacuum.xr500`.
+
 Add the card with your own entities:
 
 ```yaml
 type: custom:xr500-map
-vacuum: vacuum.your_robot
+vacuum: vacuum.xr500
 watch:
   - image.your_robot_map
-  - vacuum.your_robot
+  - vacuum.xr500
 ```
 
 ## What was tested
 
-On one real robot: the map, walls, forbidden areas, room names and settings, room order, joining and splitting rooms. Area and spot cleaning
-and the schedule were tested only with a simulated robot. Joining and splitting change the map in the robot: save the map first.
+On one real robot: the map, walls, forbidden areas, room names and settings, room order, joining and splitting rooms. Area and spot cleaning,
+the schedule and the buttons of the robot entity were tested only with a simulated robot.
+Joining and splitting change the map in the robot: save the map first.
 
 ## Privacy
 
