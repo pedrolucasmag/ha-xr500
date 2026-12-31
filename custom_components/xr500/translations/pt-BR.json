@@ -138,7 +138,8 @@
           "goto_charge": "Voltando à base",
           "charging": "Carregando",
           "charge_done": "Na base, carregado",
-          "sleep": "Dormindo"
+          "sleep": "Dormindo",
+          "fault": "Parado com falha"
         }
       },
       "fault": {

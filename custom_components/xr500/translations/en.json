@@ -138,7 +138,8 @@
           "goto_charge": "Returning to the dock",
           "charging": "Charging",
           "charge_done": "Docked, charged",
-          "sleep": "Sleeping"
+          "sleep": "Sleeping",
+          "fault": "Stopped by a fault"
         }
       },
       "fault": {

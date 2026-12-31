@@ -134,10 +134,13 @@ class Robot:
     @property
     def activity(self) -> str | None:
         """While cleaning, this robot says "smart" or "repositing". Tuya's cloud does not know those and keeps the old status
-        (home-assistant/core issue 178209), so the start switch tells. "pause" is true while it cleans: do not use it."""
+        (home-assistant/core issue 178209), so the start switch tells. "pause" is true while it cleans: do not use it.
+        "fault" is dropped too: a robot stopped by a fault would look docked, so the fault code tells."""
         status = self.status("status")
         if status in RESTING and self.status("power_go") and self.status("mode") not in (None, "chargego"):
             return "cleaning"
+        if status in RESTING and self.status("fault"):
+            return "fault"
         return status
 
     async def send(self, code: str, value) -> None:
