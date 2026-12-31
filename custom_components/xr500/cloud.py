@@ -48,6 +48,7 @@ class Cloud:
     def __init__(self, session: aiohttp.ClientSession, access_id: str, secret: str, region: str) -> None:
         self._session, self._id, self._secret, self._host = session, access_id, secret, HOSTS[region]
         self._token, self._expires = "", 0.0
+        self._links: tuple[float, dict] = 0.0, {}
 
     async def _get(self, path: str, token: str = ""):
         """A signed request. Tuya's "Sign Requests" page: HMAC-SHA256 of ID, token, time, nonce, method, hash of the body, headers and path."""
@@ -127,16 +128,24 @@ class Cloud:
             raise CloudError("no-map", "the saved map has no file")
         return found["app_map"]
 
-    async def files(self, device_id: str) -> tuple[bytes, bytes]:
-        """The map and the path. The path is empty when there is none."""
-        await self._login()
-        found = await self._get(f"/v1.0/users/sweepers/file/{device_id}/realtime-map", self._token)
-        urls = {item.get("map_type"): item.get("map_url") or "" for item in found or []}
+    async def files(self, device_id: str, live: bool = False) -> tuple[bytes, bytes]:
+        """The map and the path. The path is empty when there is none. Live: use the same links for a while, as they keep giving the
+        newest files, and fail when the path does not come, so that it does not disappear for a moment."""
+        until, urls = self._links
+        self._links = 0.0, {}  # a link that fails is not used again
+        if not live or time.time() > until:
+            await self._login()
+            found = await self._get(f"/v1.0/users/sweepers/file/{device_id}/realtime-map", self._token)
+            urls = {item.get("map_type"): item.get("map_url") or "" for item in found or []}
+            until = time.time() + 300
         if not urls.get(LAYOUT):
             raise CloudError("no-map", "the robot has not sent a map")
         layout = await self._download(urls[LAYOUT])
         try:
             route = await self._download(urls[ROUTE]) if urls.get(ROUTE) else b""
         except (CloudError, aiohttp.ClientError, TimeoutError):
+            if live:
+                raise
             route = b""
+        self._links = until, urls
         return layout, route

@@ -30,7 +30,8 @@ WORKING = {"zone_clean", "part_clean", "cleaning", "goto_pos", "pos_arrived", "g
 RESTING = {"standby", "charging", "charge_done", "sleep"}
 # The rest ("smart", "select_room", "repositing" while finding its place) means cleaning. Tuya never sends those as a change: ask for them.
 LISTED = WORKING - {"repositing"} | RESTING | {"paused", "pos_unarrive", "fault"}
-ASK_EVERY, MAP_EVERY = timedelta(seconds=30), timedelta(seconds=15)
+# Asked for its map, the robot sends it to Tuya about every 2 seconds, but only for about 2.5 minutes. Not asked, it may send none.
+ASK_EVERY, MAP_EVERY, ASK_MAP_EVERY = timedelta(seconds=30), timedelta(seconds=5), timedelta(minutes=2)
 _LOGGER = logging.getLogger(__name__)
 type RobotEntry = ConfigEntry[Robot]
 
@@ -92,7 +93,8 @@ class Robot:
         self._busy = self._was_working = self._following = False
         self._asked: str | None = None  # the status Tuya gave when asked; a change it sends later counts more
         self._changes = 0
-        self._last_try = dt_util.utcnow() - timedelta(days=1)
+        self._last_try = self._map_asked = dt_util.utcnow() - timedelta(days=1)
+        self._failed = 0
 
     @property
     def has_map(self) -> bool:
@@ -461,8 +463,14 @@ class Robot:
 
     async def _tick(self, _now) -> None:
         # A little less than the timer, or every second turn would be skipped.
-        fast = MAP_EVERY - timedelta(seconds=3) if not self.refused else timedelta(minutes=1)
+        fast = MAP_EVERY - timedelta(seconds=1) if not self.refused else timedelta(minutes=1)
         wait = fast if self.activity in WORKING else timedelta(hours=6) if self.map else timedelta(minutes=30)
+        if self.activity in WORKING and not self.refused and dt_util.utcnow() - self._map_asked >= ASK_MAP_EVERY:
+            self._map_asked = dt_util.utcnow()
+            try:
+                await self.send("request", "get_both")
+            except HomeAssistantError as err:
+                _LOGGER.debug("The robot was not asked for its map: %s", err)
         if dt_util.utcnow() - self._last_try >= wait:
             await self.refresh_map()
 
@@ -471,22 +479,30 @@ class Robot:
             return
         self._busy, self._last_try = True, dt_util.utcnow()
         layout = route = b""
+        live = self.activity in WORKING
         try:
-            layout, route = await self.cloud.files(self.device_id)
+            layout, route = await self.cloud.files(self.device_id, live)
             self.map, image, self.card_map = await self.hass.async_add_executor_job(self._decode, layout, route)
-            self.refused = None
+            self.refused, self._failed = None, 0
             if image != self.image:
                 self.image, self.image_time = image, dt_util.utcnow()
             if (layout, route) != self._saved:
                 self._saved = layout, route
-                await self._store.async_save({"device": self.device_id, "time": self.image_time.isoformat(),
-                                              "layout": b64encode(layout).decode(), "route": b64encode(route).decode()})
+                saved = {"device": self.device_id, "time": self.image_time.isoformat(),
+                         "layout": b64encode(layout).decode(), "route": b64encode(route).decode()}
+                if live:  # written when the cleaning ends or Home Assistant stops, not every few seconds
+                    self._store.async_delay_save(lambda: saved, 30)
+                else:
+                    await self._store.async_save(saved)
         except (CloudError, aiohttp.ClientError, TimeoutError, protocol.MapError, KeyError, ValueError) as err:
             if isinstance(err, CloudError) and err.refused:
                 self.refused = str(err)
-            if isinstance(err, protocol.MapError):  # kept to work out a new format
+            self._failed += 1
+            # While the robot is sending it, a file can be read half written. The next turn brings a whole one.
+            tell = not live or self.refused or self._failed == 5
+            if tell and isinstance(err, protocol.MapError):  # kept to work out a new format
                 await self._unread.async_save({"layout": b64encode(layout).decode(), "route": b64encode(route).decode()})
-            _LOGGER.warning("Map not updated: %s", err)
+            _LOGGER.log(logging.WARNING if tell else logging.DEBUG, "Map not updated: %s", err)
         finally:
             self._busy = False
         if self.activity in WORKING and self.cleanings:  # the lists change only after a cleaning

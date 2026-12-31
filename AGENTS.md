@@ -24,6 +24,8 @@ Tuya integration leaves out. Read [README.md](README.md) first; this file only a
 - After joining or splitting rooms, the new map can take up to a minute. Ask again until it changes.
 - It answers version 1 of Tuya's laser robot protocol. It does not answer version 2, its timers (0x31) or obstacles (0x37).
 - Tuya's cloud drops the status it sends while cleaning and on a fault. Read `Robot.activity`, never the Tuya vacuum entity.
+- Cleaning chosen rooms says `select_room`, the whole house `smart`. Any status not in `LISTED` means cleaning.
+- It uploads its map only when asked (`request`: `get_both`), then about every 2 seconds for about 2.5 minutes.
 - `foward` in `button.py` is the robot's own spelling. Do not correct it.
 
 ## Rules
