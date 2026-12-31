@@ -59,6 +59,10 @@ and the schedule were tested only with a simulated robot. Joining and splitting 
 The Access ID and Secret stay in your Home Assistant. Maps are downloaded from Tuya and kept in `config/.storage`. The integration talks
 only to Tuya. Do not post those files in an issue: they show your home.
 
+## For AI agents
+
+Read [AGENTS.md](AGENTS.md) before installing or changing this integration.
+
 ## Thanks
 
 What is known about the robot's commands and files comes from these projects, all MIT, and from Tuya's public documentation:
